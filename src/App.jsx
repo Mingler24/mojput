@@ -3054,7 +3054,7 @@ function StepFaculties({ career }) {
         fontSize: 'clamp(40px, 7vw, 76px)',
         letterSpacing: '-0.035em',
       }}>
-        Gde se to<br/><em className="font-display italic">studira</em>.
+        Koji <em className="font-display italic">fakultet</em><br/>da upišem?
       </h1>
       <p className="mb-10 max-w-2xl" style={{fontSize: 'clamp(15px, 1.5vw, 18px)', color: 'rgba(255,255,255,0.75)'}}>
         Programi i ustanove koje vode ka pozivu {career.name.toLowerCase()}. Klikni na karticu za detalje o prijemnom, smerovima i iskustvima studenata na Startuj.infostud.
