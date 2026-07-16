@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { getCoursesForCareer } from './data/courses.js';
+import { getFacultiesForCareer, ALL_PROGRAMS_URL } from './data/faculties.js';
 
 // ================================================================
 // === DATA: IdentyFi dimensions ====================================
@@ -3041,6 +3042,74 @@ function StepCourses({ career }) {
   );
 }
 
+function StepFaculties({ career }) {
+  const facultiesPhoto = 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=70';
+  const faculties = getFacultiesForCareer(career.id);
+  if (faculties.length === 0) return null;
+
+  return (
+    <StepFullBleed bg="#0E2A47" photo={facultiesPhoto} photoOpacity={0.35} dark>
+      <div className="label mb-4" style={{color: 'rgba(255,255,255,0.55)'}}>fakulteti i škole</div>
+      <h1 className="font-medium mb-3 leading-[1.02]" style={{
+        fontSize: 'clamp(40px, 7vw, 76px)',
+        letterSpacing: '-0.035em',
+      }}>
+        Gde se to<br/><em className="font-display italic">studira</em>.
+      </h1>
+      <p className="mb-10 max-w-2xl" style={{fontSize: 'clamp(15px, 1.5vw, 18px)', color: 'rgba(255,255,255,0.75)'}}>
+        Programi i ustanove koje vode ka pozivu {career.name.toLowerCase()}. Klikni na karticu za detalje o prijemnom, smerovima i iskustvima studenata na Startuj.infostud.
+      </p>
+
+      <div className="grid sm:grid-cols-2 gap-3 mb-8">
+        {faculties.map((f, i) => (
+          <a
+            key={i}
+            href={f.url}
+            target="_blank" rel="noopener"
+            className="surface hover-lift block"
+            style={{
+              padding: '18px 20px',
+              background: 'white',
+              color: '#1A1A1A',
+              cursor: 'pointer',
+              textDecoration: 'none',
+              animation: 'jFadeUp 0.5s ease-out ' + (0.05 + i * 0.08) + 's both',
+            }}
+          >
+            <div className="flex items-start justify-between gap-3 mb-2">
+              <span
+                className="inline-block px-2 py-0.5 rounded-full font-medium"
+                style={{
+                  fontSize: '10.5px',
+                  background: f.type.startsWith('Držav') ? '#15803D14' : '#E5532A14',
+                  color: f.type.startsWith('Držav') ? '#15803D' : '#E5532A',
+                  letterSpacing: '0.02em',
+                }}
+              >
+                {f.type} · {f.city}
+              </span>
+              <Icon name="external" size={12} className="text-ink-3 flex-shrink-0 mt-1" />
+            </div>
+            <div className="font-medium leading-tight mb-1" style={{fontSize: '16.5px', letterSpacing: '-0.01em'}}>
+              {f.name}
+            </div>
+            <div className="text-sm text-ink-2">{f.program}</div>
+          </a>
+        ))}
+      </div>
+
+      <a
+        href={ALL_PROGRAMS_URL}
+        target="_blank" rel="noopener"
+        className="inline-flex items-center gap-2 text-sm font-medium"
+        style={{color: 'rgba(255,255,255,0.85)', textDecoration: 'underline', textUnderlineOffset: '3px'}}
+      >
+        Istraži sve studijske programe u Srbiji <Icon name="external" size={12} />
+      </a>
+    </StepFullBleed>
+  );
+}
+
 function StepSalary({ career }) {
   const s = career.salary;
   const salaryPhoto = 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=70';
@@ -3651,6 +3720,9 @@ function ResultsJourney({ personality, interests, onOpenDashboard }) {
     { id: 'deepdive2', el: <StepDeepDive career={top3[1]} personality={personality} interests={interests} rank={2} /> },
     { id: 'deepdive3', el: <StepDeepDive career={top3[2]} personality={personality} interests={interests} rank={3} /> },
     { id: 'courses', el: <StepCourses career={focusCareer} /> },
+    ...(getFacultiesForCareer(focusCareer.id).length > 0
+      ? [{ id: 'faculties', el: <StepFaculties career={focusCareer} /> }]
+      : []),
     { id: 'salary', el: <StepSalary career={focusCareer} /> },
     { id: 'market', el: <StepMarket career={focusCareer} /> },
     { id: 'locations', el: <StepLocations career={focusCareer} /> },
