@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
+import { getCoursesForCareer } from './data/courses.js';
 
 // ================================================================
 // === DATA: IdentyFi dimensions ====================================
@@ -2919,6 +2920,127 @@ function StepDeepDive({ career, personality, interests, rank = 1 }) {
   );
 }
 
+function StepCourses({ career }) {
+  const coursesPhoto = 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=70';
+  const { specific, universal } = getCoursesForCareer(career.id);
+
+  // Coral category badge colors
+  const catColor = (cat) => {
+    const map = {
+      'IT kursevi': '#0E2A47',
+      'AI': '#7C3AED',
+      'MS Office': '#0369A1',
+      'Marketing': '#E5532A',
+      'Soft skills': '#0F766E',
+      'Psihološka ravnoteža': '#9333EA',
+      'Menadžment veštine': '#0E2A47',
+      'Finansije': '#15803D',
+      'Prodaja': '#DC2626',
+      'Jezici': '#9A3412',
+      'Roditeljstvo': '#7C3AED',
+      'Produktivnost': '#0F766E',
+    };
+    return map[cat] || '#475569';
+  };
+
+  const CourseCard = ({ course, i, compact = false }) => (
+    <a
+      key={course.id}
+      href={course.url}
+      target="_blank"
+      rel="noopener"
+      className="surface hover-lift block"
+      style={{
+        padding: compact ? '14px 16px' : '18px 20px',
+        background: 'white',
+        cursor: 'pointer',
+        textDecoration: 'none',
+        color: 'inherit',
+        animation: 'jFadeUp 0.5s ease-out ' + (0.05 + i * 0.07) + 's both',
+      }}
+    >
+      <div className="flex items-start justify-between gap-3 mb-2">
+        <span
+          className="inline-block px-2 py-0.5 rounded-full font-medium"
+          style={{
+            fontSize: '10.5px',
+            background: catColor(course.category) + '14',
+            color: catColor(course.category),
+            letterSpacing: '0.02em',
+            textTransform: 'lowercase',
+          }}
+        >
+          {course.category}
+        </span>
+        <Icon name="external" size={12} className="text-ink-3 flex-shrink-0 mt-1" />
+      </div>
+      <div className="font-medium leading-tight mb-2" style={{
+        fontSize: compact ? '14.5px' : '16px',
+        letterSpacing: '-0.01em',
+      }}>
+        {course.title}
+      </div>
+      <div className="text-xs text-ink-3 flex items-center gap-3 flex-wrap">
+        {course.instructor && (
+          <span className="flex items-center gap-1">
+            <Icon name="user" size={10} /> {course.instructor}
+          </span>
+        )}
+        {course.duration && (
+          <span className="flex items-center gap-1">
+            <Icon name="clock" size={10} /> {course.duration}
+          </span>
+        )}
+      </div>
+    </a>
+  );
+
+  return (
+    <StepFullBleed bg="#F4E8D0" photo={coursesPhoto} photoOpacity={0.55} overlayLight>
+      <div className="label mb-4">preporučene obuke</div>
+      <h1 className="font-medium mb-3 leading-[1.02]" style={{
+        fontSize: 'clamp(40px, 7vw, 76px)',
+        letterSpacing: '-0.035em',
+      }}>
+        Šta <em className="font-display italic">sledeće</em><br/>da naučiš.
+      </h1>
+      <p className="mb-10 max-w-2xl text-ink-2" style={{fontSize: 'clamp(15px, 1.5vw, 18px)'}}>
+        Obuke iz <strong>Krojačeve škole</strong> koje konkretno pomažu da kreneš ka pozivu {career.name.toLowerCase()}. Uvodna lekcija je besplatna za svaki kurs — klikni na kartice ispod.
+      </p>
+
+      {specific.length > 0 && (
+        <div className="mb-10">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="h-px flex-1 bg-ink-3 opacity-20"></div>
+            <div className="text-xs uppercase tracking-wider text-ink-3 font-medium">
+              specifično za {career.name.toLowerCase()}
+            </div>
+            <div className="h-px flex-1 bg-ink-3 opacity-20"></div>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {specific.map((c, i) => <CourseCard key={c.id} course={c} i={i} />)}
+          </div>
+        </div>
+      )}
+
+      {universal.length > 0 && (
+        <div>
+          <div className="flex items-center gap-2 mb-4">
+            <div className="h-px flex-1 bg-ink-3 opacity-20"></div>
+            <div className="text-xs uppercase tracking-wider text-ink-3 font-medium">
+              korisno za svaku karijeru
+            </div>
+            <div className="h-px flex-1 bg-ink-3 opacity-20"></div>
+          </div>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+            {universal.map((c, i) => <CourseCard key={c.id} course={c} i={specific.length + i} compact />)}
+          </div>
+        </div>
+      )}
+    </StepFullBleed>
+  );
+}
+
 function StepSalary({ career }) {
   const s = career.salary;
   const salaryPhoto = 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=70';
@@ -3528,6 +3650,7 @@ function ResultsJourney({ personality, interests, onOpenDashboard }) {
     { id: 'deepdive', el: <StepDeepDive career={top3[0]} personality={personality} interests={interests} rank={1} /> },
     { id: 'deepdive2', el: <StepDeepDive career={top3[1]} personality={personality} interests={interests} rank={2} /> },
     { id: 'deepdive3', el: <StepDeepDive career={top3[2]} personality={personality} interests={interests} rank={3} /> },
+    { id: 'courses', el: <StepCourses career={focusCareer} /> },
     { id: 'salary', el: <StepSalary career={focusCareer} /> },
     { id: 'market', el: <StepMarket career={focusCareer} /> },
     { id: 'locations', el: <StepLocations career={focusCareer} /> },
